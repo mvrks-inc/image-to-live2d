@@ -38,15 +38,18 @@ def cases():
     for y in [12,0,-12]:
         for x in [-20,0,20]:
             yield "angles",None,dict(ParamAngleX=x,ParamAngleY=y)
+    smile = None
     for name in [None, *held_expressions(data)]:
         e=expression_id(name) if name else None
         add={}
-        if e=="happy":add.update(ParamEyeLOpen=0,ParamEyeROpen=0,ParamMouthOpenY=.75)
+        if e=="happy" and smile is None:smile=name
         if e in ("surprise","excited"):add.update(ParamMouthOpenY=.7)
         yield "expressions",name,add
     for vals in [(0,1,0,0,0),(1,0,0,0,0),(.5,.5,.45,0,0),(0,0,1,0,0),
                  (1,1,0,-1,0),(1,1,0,1,0),(1,1,0,0,1),(1,1,0,0,-1),(1,1,1,0,0)]:
-        yield 'detail',None,dict(zip(['ParamEyeLOpen','ParamEyeROpen','ParamMouthOpenY','ParamEyeBallX','ParamEyeBallY'],vals))
+        # Review the smile on its own above. Exercise its closed lashes separately.
+        pose = smile if vals[:2] == (0,0) else None
+        yield 'detail',pose,dict(zip(['ParamEyeLOpen','ParamEyeROpen','ParamMouthOpenY','ParamEyeBallX','ParamEyeBallY'],vals))
 sample={}
 measure=False
 if a.project:

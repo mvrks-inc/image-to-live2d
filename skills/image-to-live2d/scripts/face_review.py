@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import os
 from urllib.parse import quote
+from action_metadata import expression_id
 from build_avatar import png
 
 STYLE="""
@@ -23,6 +24,23 @@ def landmarks(v,dx,dy,span):
          *((x,mouth_y) for x in v["cheeks"])]
     return '<g class="guide" fill="#00e3cd" stroke="#053b43" stroke-width="'+str(span/400)+'">' + ''.join(
         f'<circle cx="{x+dx}" cy="{y+dy}" r="{span/135}"/>' for x,y in pts)+'</g>'
+
+
+def smile_comparison(poses):
+    """Pair the expression as selected in the viewer with its closed-eye variant."""
+    smiles = [p for p in poses if expression_id(p["expression"] or "") == "happy"]
+    if not smiles:
+        return []
+    neutral = next((p for p in poses if not p["expression"] and not p["set"]), None)
+    held = next((p for p in smiles if not p["set"]), None)
+    closed = next((p for p in smiles if held and p["expression"] == held["expression"] and
+                   p["set"].get("ParamMouthOpenY", 0) > 0 and
+                   all(p["set"].get("ParamEye"+side+"Open") == 0 for side in "LR")), None)
+    if not neutral or not held or not closed:
+        raise ValueError("Preview neutral, happy without overrides, and happy with eyes closed and mouth open")
+    return [(neutral["file"], "Neutral"), (held["file"], "Smile alone"),
+            (closed["file"], "Smile with eyes closed and mouth open")]
+
 
 def write(out,project,sheet=None):
     cfg=json.loads(project.read_text())
@@ -81,6 +99,11 @@ def write(out,project,sheet=None):
                 items.append(panel(sheet,"Reference: "+label,(dx+x,dy+y,d),landmarks(v,dx,dy,d)))
             html.append(grid(items))
         html.append(grid(panel(out/f"angles/{i+1}.png","Real model: "+label,sdk(cx,cy,span)) for i,label in zip(ids,labels)))
+    poses=json.loads((out/"render.json").read_text())["poses"]
+    smile=smile_comparison(poses)
+    if smile:
+        box=sdk(cx,cy,span)
+        html.extend(["<h2>Smile</h2>",grid(panel(out/file,label,box) for file,label in smile)])
     html.append('<h2>Eyelids and speech</h2>')
     html.append(grid(panel(out/f"detail/{i+1}.png",label,sdk(ex,ey+(cy-ey)/2,span*.7))
                      for i,label in enumerate(("Left eye closed","Right eye closed","Speaking with half-closed eyes","Mouth open with eyes closed","Gaze left","Gaze right","Gaze up","Gaze down","Mouth open with eyes open"))))

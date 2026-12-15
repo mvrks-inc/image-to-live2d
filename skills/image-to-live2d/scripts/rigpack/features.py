@@ -134,7 +134,7 @@ def _fit_pose(features, tag, pose):
     return pose
 
 
-def _eye(side, item, add, parent, fit=False, slant=False, effects=()):
+def _eye(side, item, add, parent, fit=False, slant=False, effects=(), smile_lift=False):
     label = f"eyes.{side}"
     span = _Span(item, label, .055)
     width = span.width
@@ -149,6 +149,7 @@ def _eye(side, item, add, parent, fit=False, slant=False, effects=()):
             raise ValueError(f"features: {label}.iris_center must be [x,y]")
         cx, cy = (_number(v, label+".iris_center") for v in center)
     lower = "lower" in item
+    moving_lids = lids + (["ParamSmileLift"] if smile_lift and lower else [])
     if lower:
         bottom = _points(item.get("bottom"), label+".bottom")
         lift = f"ParamEye{side}Lower"
@@ -178,7 +179,12 @@ def _eye(side, item, add, parent, fit=False, slant=False, effects=()):
             closed = shut + (y-_sample(bottom, x))*.46
         else:
             closed = shut + .015*(y-seam)
-        full = y + s*mid*(.038*width-.25*(y-seam))
+        bend = .038*width-.25*(y-seam)
+        full = y + s*mid*bend
+        if smile_lift and lower:
+            # Keep the resting upper arc and lift the lower rim in proportion
+            # to the painted opening. The closed seam remains independent.
+            full -= p["ParamSmileLift"]*mid*(_SMILE_FULL*bend + .16*(y-_sample(top, x)))
         if slant:
             # Shear both rims and their mask equally. A blink returns to the seal.
             u=max(-.5,min(.5,(x-span.cx)/width))
@@ -224,7 +230,7 @@ def _eye(side, item, add, parent, fit=False, slant=False, effects=()):
         return blend * (1-visible(p) if split else closed_line(p))
 
     if split:
-        aperture = lids+[lift] if lower else lids
+        aperture = moving_lids+[lift] if lower else moving_lids
         add(item["white"], aperture, lid, opacity=visible, step=span.step, par=parent)
         pupil = gaze+[opened, "ParamIrisScale"]
         add(item["iris"], pupil, iris, opacity=visible,
@@ -263,8 +269,8 @@ def _eye(side, item, add, parent, fit=False, slant=False, effects=()):
                 top_y=_sample(top,x)
                 _,moving=lid(x,top_y,p,"upper")
                 return x,y+(moving-top_y)/2
-            add(item["crease"],lids,crease,opacity=lambda p:p[opened],step=span.step,par=parent)
-        add(item["lash"], lids, lambda x, y, p: lid(x, y, p, "upper"),
+            add(item["crease"],moving_lids,crease,opacity=lambda p:p[opened],step=span.step,par=parent)
+        add(item["lash"], moving_lids, lambda x, y, p: lid(x, y, p, "upper"),
             opacity=lambda p: 1-smiling(p), step=span.step, par=parent)
     else:
         add(item["open"], lids+gaze, one_piece, opacity=visible, step=span.step, par=parent)
@@ -497,13 +503,19 @@ def build(cfg, model, add, parent):
     for effect in effects:
         axis, label = eye_effects.AXES[effect]
         model.param(axis, [0, 1], 0, label=label)
+    smile_lift = cfg.get("smile_lift", False)
+    if type(smile_lift) is not bool:
+        raise ValueError("features.smile_lift must be true or false")
+    smile_lift = smile_lift and any("lower" in item for item in eyes.values())
+    if smile_lift:
+        model.param("ParamSmileLift", [0, 1], 0, label="笑顔の目元")
     for side, item in eyes.items():
         smile = f"ParamEye{side}Smile"
         active.add(smile)
         model.param(f"ParamEye{side}Open", [0, .16, .32, 1], 1)
         keys = [-1, 0, _SMILE_START, _SMILE_FULL, 1] if "smile_lash" in item else [-1, 0, 1]
         model.param(smile, keys, 0)
-        _eye(side, item, add, parent, fit, slant and "lower" in item, effects)
+        _eye(side, item, add, parent, fit, slant and "lower" in item, effects, smile_lift)
     if cfg.get("eye_shadow"):
         axis = "ParamEyeShadow"
         model.param(axis, [0, 1], 0, label="目元の影")
@@ -521,4 +533,6 @@ def build(cfg, model, add, parent):
             if slant:
                 values["ParamLidSlant"] = 0.
             _fit_pose(cfg, tag, values)
+    if smile_lift and not (fit and "lid" in samples.get("happy", {})):
+        poses["happy"]["ParamSmileLift"] = 1
     return poses
