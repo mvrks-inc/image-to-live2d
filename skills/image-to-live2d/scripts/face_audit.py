@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse, hashlib, json, os, sys, subprocess as sp, tempfile
 import render_motion as r
 import toolchain
-from action_metadata import expression_id, held_expressions
+import face_review
 from rigpack import portrait
 from build_avatar import png
 p=argparse.ArgumentParser(description=__doc__)
@@ -34,22 +34,6 @@ for item in data.get('Expressions', []):
 r.asset(model.parent,data['Moc'])
 out=a.out.resolve()
 out.mkdir()
-def cases():
-    for y in [12,0,-12]:
-        for x in [-20,0,20]:
-            yield "angles",None,dict(ParamAngleX=x,ParamAngleY=y)
-    smile = None
-    for name in [None, *held_expressions(data)]:
-        e=expression_id(name) if name else None
-        add={}
-        if e=="happy" and smile is None:smile=name
-        if e in ("surprise","excited"):add.update(ParamMouthOpenY=.7)
-        yield "expressions",name,add
-    for vals in [(0,1,0,0,0),(1,0,0,0,0),(.5,.5,.45,0,0),(0,0,1,0,0),
-                 (1,1,0,-1,0),(1,1,0,1,0),(1,1,0,0,1),(1,1,0,0,-1),(1,1,1,0,0)]:
-        # Review the smile on its own above. Exercise its closed lashes separately.
-        pose = smile if vals[:2] == (0,0) else None
-        yield 'detail',pose,dict(zip(['ParamEyeLOpen','ParamEyeROpen','ParamMouthOpenY','ParamEyeBallX','ParamEyeBallY'],vals))
 sample={}
 measure=False
 if a.project:
@@ -63,7 +47,6 @@ if a.project:
     if measure:
         tracked=[cfg["markers"][k] for k in ("jaw","throat")]+portrait.corners(cfg)
 rows=[]
-counts={}
 with tempfile.TemporaryDirectory(dir=out) as d:
     tmp=Path(d)
     r.textures(model.parent,data,tmp)
@@ -72,14 +55,11 @@ with tempfile.TemporaryDirectory(dir=out) as d:
     env=toolchain.library_env(core)
     if measure:
         (tmp/'points').write_text(''.join(f'ArtMesh{k} {screen(x,w)} {screen(y,h)}\n' for k,x,y in tracked))
-    for name,e,params in cases():
-        level=name=="angles" and params["ParamAngleY"]==0
-        if a.level_only and not level:continue
+    for file,e,params in face_review.preview_poses(data, level_only=a.level_only):
+        level=params.get("ParamAngleY")==0
         idx=expr.index(e) if e else -1
-        folder=out/name
-        folder.mkdir(exist_ok=True)
-        counts[name]=counts.get(name,0)+1
-        f=folder/(str(counts[name])+'.png')
+        f=out/file
+        f.parent.mkdir(exist_ok=True)
         size=2*a.size
         cmd=[binary,model,'','-1',str(size),'30','1','0',str(idx),'-1','','-1']+[k+'='+str(v) for k,v in params.items()]
         encode=[toolchain.ffmpeg(),'-v','error','-f','rawvideo','-video_size',f'{size}x{size}','-pix_fmt','rgb24','-i','pipe:0','-vf',f'scale={a.size}:{a.size}:flags=lanczos','-frames:v','1','-update','1',f]
@@ -93,7 +73,7 @@ with tempfile.TemporaryDirectory(dir=out) as d:
             if len(values)!=len(tracked) or any(not .99<=t[2]<=1.01 for t in values):
                 sys.exit("The face tracking layer is not opaque")
             sample[view]=[(t[0]-a.size/2)/ratio+w/2 for t in values]
-        rows.append(dict(file=str(f.relative_to(out)),expression=expr[idx] if e else None,set=params,sha256=hashlib.sha256(f.read_bytes()).hexdigest()))
+        rows.append(dict(file=file,expression=e,set=params,sha256=hashlib.sha256(f.read_bytes()).hexdigest()))
 (out/'render.json').write_text(json.dumps(dict(size=a.size,moc_sha256=hashlib.sha256((model.parent/data['Moc']).read_bytes()).hexdigest(),poses=rows),indent=2)+'\n')
 
 if measure:
@@ -103,5 +83,4 @@ if measure:
     (out/'portrait.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
     print('Transfer of the chin and eye ends in the 3 level poses:', 'within measurement' if result['ok'] else 'differences found. See portrait.json')
 if a.project and not a.level_only and not a.guide:
-    import face_review
     face_review.write(out,a.project,a.angles)

@@ -7,7 +7,7 @@ from unittest import TestCase
 from PIL import Image
 
 from build_avatar import bind, dump, prepare_eyes, read, register
-from face_review import smile_comparison
+from face_review import preview_poses, smile_comparison, write as write_face_review
 from rigpack import features, rebind, whole
 from test_eye_effects import fixture, paint_eyes
 from test_sleeves import fixture as body_fixture
@@ -142,6 +142,37 @@ class EyeDefaultsTests(TestCase):
                           [neutral, blink, dict(held, set={"ParamMouthOpenY":.7})]):
                 with self.assertRaisesRegex(ValueError, "happy without overrides"):
                     smile_comparison(poses)
+
+    def test_smiling_winks_keep_the_neutral_blinks_and_match_the_selected_smile(self):
+        refs = dict(Expressions=[dict(Name="sad"), dict(Name="NOLANG_P_tint")])
+        self.assertEqual(len(list(preview_poses(refs))), 20)
+        for name in ("NOLANG_E_happy_01", "happy"):
+            refs["Expressions"].insert(0, dict(Name=name))
+            poses = [dict(file=f, expression=e, set=p) for f,e,p in preview_poses(refs)]
+            self.assertEqual(len(list(preview_poses(refs, level_only=True))), 3)
+            self.assertEqual(poses[-2]["expression"], name)
+            self.assertEqual(poses[-1]["expression"], name)
+            self.assertEqual(poses[-2]["set"], dict(ParamEyeLOpen=0, ParamEyeROpen=1))
+            self.assertEqual(poses[-1]["set"], dict(ParamEyeLOpen=1, ParamEyeROpen=0))
+            self.assertEqual([p["expression"] for p in poses[-11:-9]], [None, None])
+            self.assertEqual([f for f,_ in smile_comparison(poses)][-3:],
+                             ["detail/4.png", "detail/10.png", "detail/11.png"])
+            with self.assertRaisesRegex(ValueError, "both sides"):
+                smile_comparison(poses[:-1])
+
+        cfg = dict(sheet(), source="source.png")
+        dump(self.base/"project.json", cfg)
+        dump(self.base/"render.json", dict(poses=poses))
+        image = Image.new("RGB", (200,200))
+        image.save(self.base/"source.png")
+        for pose in poses:
+            path = self.base/pose["file"]
+            path.parent.mkdir(exist_ok=True)
+            image.save(path)
+        write_face_review(self.base, self.base/"project.json")
+        html = (self.base/"compare.html").read_text()
+        for i in (10, 11):
+            self.assertEqual(html.count(f'<image href="detail/{i}.png"'), 2)
 
     def test_no_implicit_layers_on_rebuilds_or_partial_models(self):
         prior = deepcopy(self.face)

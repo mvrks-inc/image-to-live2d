@@ -111,7 +111,7 @@ def preserve_hair(before, after):
             require(dest not in old.values(),"Reassigned to another strand's layer: "+name)
             print(f"Check where strand {name} moved: {layer} → {dest}", file=sys.stderr)
 
-def preserve(current, baselines, ranges=None):
+def preserve(current, baselines, ranges=None, eyes=None):
     for old in baselines:
         require(old["schema"] in (1,2) and old["numeric"] is True, "The baseline contract.json is invalid")
         for key, values in current.items():
@@ -124,6 +124,15 @@ def preserve(current, baselines, ranges=None):
                 previous = map(expression_id, previous)
                 values = map(expression_id, values)
             lost = Counter(previous) - Counter(values)
+            if key == "layers" and eyes:
+                # An ink stroke can become a measured pose on the very same
+                # upper lash. Never waive the check for a supplied drawing.
+                for side, (guide, lash) in old.get("ink_guides", {}).items():
+                    eye = eyes.get(side, {})
+                    if (guide in lost and lash in values and eye.get("lash") == lash
+                            and eye.get("smile_seal") and "smile_lash" not in eye):
+                        print(f"Check the closed pose of {lash} against {guide}", file=sys.stderr)
+                        del lost[guide]
             if key=="gestures":
                 # Replacing an intermediate pose should preserve the action, side and slots.
                 def sides(xs):return {x.rsplit("/",1)[0] for x in xs}
@@ -341,7 +350,7 @@ def audit(root, baselines):
                   for base in pieces.groups_for_arm(a,side)]
         require(len(textures)==len(set(textures)),side+": duplicated hand shapes")
     features["parts"]=sorted(rig["parts"])
-    preserve(features, baselines, ranges)
+    preserve(features, baselines, ranges, cfg["features"]["eyes"])
     files = [build/"project.json", build/"source.png", build/"layers.psd", next(build.glob("*-model.zip")),
              review/"reel.mp4", review/"expressions.png", *(review/p for p in ("probe.log", "events.json", "movement.json")),
              *(review/f"clips/{i+1:03d}.mp4" for i in range(len(clips))),
@@ -381,6 +390,13 @@ def baseline(file):
                 break
     elif "performance" not in old:
         raise ValueError("There is no measurement record from last time")
+    from rigpack import smile_lids
+    old.pop("ink_guides", None)
+    digest = old.get("sha256", {}).get("build/project.json")
+    for project in (file.parent/"build/project.json", file.parent/"project.json"):
+        if digest and project.is_file() and record(project)["sha256"] == digest:
+            old["ink_guides"] = smile_lids.guides(read(project))
+            break
     return old
 
 

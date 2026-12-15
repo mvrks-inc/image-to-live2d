@@ -525,6 +525,7 @@ def install(model,part,cfg,roll,branches):
     if "blush" in face:parents[face["blush"]]=surface
     for side,i in (("R",0),("L",1)):
         eye=face["eyes"][side]
+        if "lid_skin" in eye:parents[eye["lid_skin"]]=surface
         sl=slice(i*2,i*2+2)
         def opening(v):
             # An open eye has depth. Its visible span recedes faster than

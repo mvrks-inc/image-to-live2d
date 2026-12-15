@@ -83,7 +83,8 @@ def install(model, layers, face, deform):
     """Keep skin, shading and blush together. Preserve opacity and clipping."""
     for pid, label in zip(AXES, ("右の頬を膨らませる", "左の頬を膨らませる")):
         model.param(pid, [0, 1], 0, label)
-    for key in (face["skin"], face.get("blush"), *face.get("shade", {}).values()):
+    lids = [eye["lid_skin"] for eye in face["eyes"].values() if "lid_skin" in eye]
+    for key in (face["skin"], *lids, face.get("blush"), *face.get("shade", {}).values()):
         if key is None:
             continue
         ids, move, opacity, step, mask, parent = layers[key]

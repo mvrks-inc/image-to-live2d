@@ -111,9 +111,12 @@ def prepare_eyes(cfg, base, parts, override, size, atlas, partial=False, face_on
     # A saved build must keep both its original layers and its parameter list.
     saved = any((base / key).is_file() for key in ('split.txt', 'layout.json', 'contract.json'))
     fresh = 'arms' in body and not partial and not saved and not body.get('presplit') and override is None
-    # The smile uses existing lid meshes and needs no new artwork.
+    # Only a freshly cut eye has a disposable ink guide.
     if not saved and not partial and ('arms' in body or face_only):
         eyes = face.get("eyes")
+        if isinstance(eyes, dict) and not body.get('presplit') and override is None:
+            from rigpack import smile_lids
+            smile_lids.prepare(cfg, parts, atlas)
         if isinstance(eyes, dict) and any(isinstance(eye, dict) and "lower" in eye for eye in eyes.values()):
             face.setdefault("smile_lift", True)
     if fresh:
@@ -435,7 +438,7 @@ def main():
         if not args.parts:
             for group in subdivisions(cfg):
                 pieces.partition(group,out,art,dims)
-        prepare_eyes(cfg,base,parts,args.parts,(w,h),atlas,args.partial,face_only=args.face_only)
+        prepare_eyes(saved,base,parts,args.parts,(w,h),atlas,args.partial,face_only=args.face_only)
         if args.split_only:
             if not any(parts.glob('*.png')):
                 raise ValueError('Give cuts or files')

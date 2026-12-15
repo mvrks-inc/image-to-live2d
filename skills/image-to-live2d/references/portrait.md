@@ -88,13 +88,13 @@ Once the head materials are ready, you can try it without waiting for the arm an
 
 ### A head-only input from the whole-body input
 
-Passing the whole-body `project.json` with `--face-only` stops, because it has arms. When the whole-body input already exists (or its parts are already split), write a head input from it and pass the split parts with `--parts`:
+`--face-only` requires a project without arms. After `--split-only`, derive the head input from the `project.json` saved beside `parts/`. It records the [smile curves and eyelid layers](face-variants.md#smiling-eyes) used by that split.
 
 ```sh
 "$PY" - <<'PY'
 import json
 from pathlib import Path
-src = Path("work/input/project.json")
+src = Path("work/split/project.json")
 p = json.loads(src.read_text())
 b = p["body"]
 head = {
@@ -118,4 +118,4 @@ PY
 
 In `compare.html`, look at the front, the eye area, the 9 directions of the references and the real model, closed eyes and speech side by side. Opening an image shows it at full size. Show the measuring points, and check the tilt of the inner and outer eye corners, and the center of the iris against the margin of the white. If something disagrees, first check that the same parts were measured on the production canvas and the references. The reference, production source and preview images are referred to relatively. Next, match the face sizes of the reference and the preview. Find the midpoint of both cheeks at mouth height, and compare which way the mouth and nose lean against that midpoint and how much of the far eye is hidden. Also look in the video at double lines of the nose in between, the pupils as the eyelids close, and ears and hair that should go behind.
 
-`quality_gate.py` in [the full inspection](produce.md) outputs 27 face poses of the production version. The chin and both ends of the upper lashes in the 3 level poses confirm that the control points were transferred. Errors of eye width and movement are compared against the larger of 1/4 of the change in the references and the measurement precision. Small changes within the measurement precision are marked `within_measurement_noise` and not used as evidence of direction. Judge overlaps and face direction on screen. `blocked`, a failed machine check, means fix the cause and preview again. `needs_review` is waiting for a visual check. Measuring a model without 9-direction measurements against an external measurement table with `--guide JSON` is for diagnosis only.
+In [the full inspection](produce.md), `quality_gate.py` checks the poses for the registered expressions. Standard production gives 29 stills across 9 angles, 9 expression previews including neutral and 11 detail views including both smiling winks. The chin and both ends of the upper lashes in the 3 level poses confirm that the control points were transferred. Errors of eye width and movement are compared against the larger of 1/4 of the change in the references and the measurement precision. Small changes within the measurement precision are marked `within_measurement_noise` and not used as evidence of direction. Judge overlaps and face direction on screen. `blocked`, a failed machine check, means fix the cause and preview again. `needs_review` is waiting for a visual check. Measuring a model without 9-direction measurements against an external measurement table with `--guide JSON` is for diagnosis only.

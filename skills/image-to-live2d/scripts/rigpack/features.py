@@ -3,7 +3,7 @@ from math import isfinite
 import warnings
 from . import eye_effects
 
-# Between these two expression keys the closed lash changes drawings.
+# Blend the smiling closure between these two expression keys.
 _SMILE_START, _SMILE_FULL = .68, .95
 _NOSE_VIEWS = ("front", "left", "right")
 
@@ -134,6 +134,12 @@ def _fit_pose(features, tag, pose):
     return pose
 
 
+def _lash_scale(outside, lift_arc):
+    """Taper an outer wing without detaching the roots from the rim."""
+    wing = min(1, max(0, (outside-.22)*5))
+    return .58-.34*wing + lift_arc*(.23-.09*wing)
+
+
 def _eye(side, item, add, parent, fit=False, slant=False, effects=(), smile_lift=False):
     label = f"eyes.{side}"
     span = _Span(item, label, .055)
@@ -142,6 +148,11 @@ def _eye(side, item, add, parent, fit=False, slant=False, effects=(), smile_lift
     gaze = ["ParamEyeBallX", "ParamEyeBallY", "ParamEyeLook"]
     lids = [opened, smile] + (["ParamLidSlant"] if slant else [])
     split = "white" in item
+    curve = None
+    if "smile_seal" in item:
+        if not split or "smile_lash" in item:
+            raise ValueError(f"features: {label}.smile_seal needs split lashes without a separate smile_lash")
+        curve = _points(item["smile_seal"], label+".smile_seal")
     if split:
         top = _points(item.get("top"), label+".top")
         center = item.get("iris_center", (span.cx, span.cy))
@@ -164,16 +175,23 @@ def _eye(side, item, add, parent, fit=False, slant=False, effects=(), smile_lift
         dy = travel[1]*(.4*abs(aim)-(1-.4*abs(aim))*p["ParamEyeBallY"])
         return dx, dy+span.slope*dx
 
+    def joy(p):
+        return min(1., max(0., (p[smile]-_SMILE_START)/(_SMILE_FULL-_SMILE_START)))
+
     def lid(x, y, p, edge=None):
         a, s = p[opened], p[smile]
         mid, seam = span.at(x)
         shut = seam - s*.135*width*mid
+        # Carry the same lashes, sclera and lower rim towards one closed curve.
+        lift_arc = joy(p) if curve else 0.
+        if lift_arc:
+            shut += lift_arc*(_sample(curve,x)-shut)
         if edge == "upper":
             # Taper the outer wing at closure, leaving the free edge attached.
             thickness = .8
             if lower:
                 outside = (1 if side == "L" else -1)*(x-span.cx)/width
-                thickness = .58-.34*min(1, max(0, (outside-.22)*5))
+                thickness = _lash_scale(outside, lift_arc)
             closed = shut + (y-_sample(top, x))*thickness
         elif edge == "lower":
             closed = shut + (y-_sample(bottom, x))*.46
@@ -226,8 +244,7 @@ def _eye(side, item, add, parent, fit=False, slant=False, effects=(), smile_lift
     def smiling(p):
         if "smile_lash" not in item:
             return 0.
-        blend = min(1, max(0, (p[smile]-_SMILE_START)/(_SMILE_FULL-_SMILE_START)))
-        return blend * (1-visible(p) if split else closed_line(p))
+        return joy(p) * (1-visible(p) if split else closed_line(p))
 
     if split:
         aperture = moving_lids+[lift] if lower else moving_lids
@@ -269,7 +286,9 @@ def _eye(side, item, add, parent, fit=False, slant=False, effects=(), smile_lift
                 top_y=_sample(top,x)
                 _,moving=lid(x,top_y,p,"upper")
                 return x,y+(moving-top_y)/2
-            add(item["crease"],moving_lids,crease,opacity=lambda p:p[opened],step=span.step,par=parent)
+            def fold(p):
+                return p[opened]+.38*joy(p)*(1-p[opened]) if curve else p[opened]
+            add(item["crease"],moving_lids,crease,opacity=fold,step=span.step,par=parent)
         add(item["lash"], moving_lids, lambda x, y, p: lid(x, y, p, "upper"),
             opacity=lambda p: 1-smiling(p), step=span.step, par=parent)
     else:
@@ -386,7 +405,7 @@ def _expressions(active):
 def source_hidden(cfg):
     """Draw the original face in the composite and editable PSD."""
     hidden = {item[k] for item in cfg.get("eyes", {}).values()
-              for k in ("closed", "smile_lash") if k in item}
+              for k in ("closed", "smile_lash", "lid_skin") if k in item}
     if "nose" in cfg:
         hidden.update(cfg["nose"][k] for k in ("left", "right"))
     if "blush" in cfg:
@@ -425,7 +444,9 @@ def build(cfg, model, add, parent):
             raise ValueError(f"features.eyes.{side} mixes the split and single versions")
         keys = ["white", "iris", "lash"]+detail if split else ["open", "closed"]
         keys.extend(key for effect in effects for key in eye_effects.LAYERS[effect])
-        items.append((item, keys + [k for k in ("smile_lash", "brow") if k in item], "eyes."+side))
+        if "lid_skin" in item and (not split or "skin" not in cfg):
+            raise ValueError("lid_skin needs a split eye and features.skin")
+        items.append((item, keys + [k for k in ("smile_lash", "lid_skin", "brow") if k in item], "eyes."+side))
     if "mouth" in cfg:
         mouth = cfg["mouth"]
         if not isinstance(mouth, dict):
@@ -453,6 +474,11 @@ def build(cfg, model, add, parent):
 
     if "skin" in cfg:
         add(cfg["skin"], par=parent)
+        for side, eye in eyes.items():
+            if "lid_skin" in eye:
+                opened = f"ParamEye{side}Open"
+                add(eye["lid_skin"], [opened], opacity=lambda p, k=opened: min(1., 2*(1-p[k])),
+                    mask=cfg["skin"], par=parent)
     for view,key in shade.items():
         axis="ParamAngleX" if view in ("left","right") else "ParamAngleY"
         sign=1 if view in ("right","up") else -1
@@ -513,7 +539,7 @@ def build(cfg, model, add, parent):
         smile = f"ParamEye{side}Smile"
         active.add(smile)
         model.param(f"ParamEye{side}Open", [0, .16, .32, 1], 1)
-        keys = [-1, 0, _SMILE_START, _SMILE_FULL, 1] if "smile_lash" in item else [-1, 0, 1]
+        keys = [-1, 0, _SMILE_START, _SMILE_FULL, 1] if "smile_lash" in item or "smile_seal" in item else [-1, 0, 1]
         model.param(smile, keys, 0)
         _eye(side, item, add, parent, fit, slant and "lower" in item, effects, smile_lift)
     if cfg.get("eye_shadow"):

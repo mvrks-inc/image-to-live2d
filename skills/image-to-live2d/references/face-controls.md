@@ -30,7 +30,7 @@ Each eye and the mouth can optionally have `seal` (a polyline of 2 or more point
 
 `happy`, `gentle`, `surprise`, `sad`, `serious`, `embarrassed`, `thinking` and `angry` do not override speech, left and right blinking, or the idle gaze XY. [Check on the real model](first-frame.md) neutral → half open → fully closed → fully open → neutral, speaking and lowered eyes while smiling, and releasing the expression.
 
-With separate lower lids, `happy` keeps the upper lashes at their resting height and raises the lower lids. Compare the neutral face, `happy` alone and a closed-eye smile in `face/compare.html`. Check that the pupils and highlights remain visible with the eyes open. A measured `expression_guide.poses.happy.lid` takes priority.
+With separate lower lids, `happy` keeps the upper lashes at their resting height and raises the lower lids. A measured `expression_guide.poses.happy.lid` takes priority. Keep `seal` for the ordinary blink. A [smiling closure](face-variants.md#smiling-eyes) can use a separate `smile_seal` curve or a finished `smile_lash` drawing. Check both winks in `face/compare.html` and confirm that the open eye keeps its pupil and highlights.
 
 New whole-body builds and `--face-only` trials enable this lift even when you supply cut layers with `--parts`. Set `features.smile_lift` to `false` to disable it. Previous build folders keep their saved settings. To add the lift to an older model, set `features.smile_lift` to `true` on a copy of its project and rebuild.
 

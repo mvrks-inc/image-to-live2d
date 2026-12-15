@@ -1,4 +1,4 @@
-"""Re-audit a packaged run, sheet registration, real clips and 27 SDK poses."""
+"""Re-audit a packaged run, sheet registration, real clips and SDK face poses."""
 import argparse
 import csv
 import json
@@ -9,9 +9,10 @@ import zipfile
 import check_sheets
 import retention
 import guard_pixels
+from face_review import preview_poses
 from build_avatar import png
 from inspect_axes import require
-from rigpack import portrait
+from rigpack import portrait, smile_lids
 
 HERE=Path(__file__).resolve().parent
 
@@ -75,8 +76,11 @@ def run(a):
                 cmd+=['--'+option,val]
         subprocess.run(cmd,check=True)
         evidence=read(face/'render.json')
-        require(len(evidence['poses'])==27 and all(check_sheets.sha(face/p['file'])==p['sha256']
-                for p in evidence['poses']),"The output of the 27 face poses is incomplete")
+        poses=evidence['poses']
+        expected=list(preview_poses(read(model)['FileReferences']))
+        require([(p['file'],p['expression'],p['set']) for p in poses]==expected and
+                all(check_sheets.sha(face/p['file'])==p['sha256'] for p in poses),
+                "The face previews are incomplete or do not match the expected poses")
         return read(face/'portrait.json')
 
     def art():
@@ -88,7 +92,8 @@ def run(a):
         for k,names in roles.items():
             require(len({check_sheets.sha(build/'parts'/(name+'.png')) for name in names})==len(names),
                     k+': the same material is registered more than once')
-        return {"registered":roles,"yaw_layers":cfg["body"].get("yaw_layers",{}),
+        return {"registered":roles,"flat_smile_lashes":smile_lids.flat_drawings(f,build/"parts"),
+                "yaw_layers":cfg["body"].get("yaw_layers",{}),
                 "hair_layers":sorted(set(x["layer"] for x in cfg.get("hair",[]))),
                 "visual":"pending"}
     attempt("package",audit)
