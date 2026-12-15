@@ -132,7 +132,7 @@ An example `.model3.json` with a shy smile and a peace sign added. Keep the orig
 
 ## Checking and repairing existing NoLang ZIPs
 
-For a model that already uses the NoLang format, keep the registered tags unless the user asks to change them. [NoLang's guide to Live2D](https://no-lang.com/tutorial/live2d-edit) explains expressions, idles and the older `Emotion` and `Gesture` groups.
+For a model that already uses the NoLang format, keep the registered tags unless the user asks to change them. [NoLang's guide to Live2D](https://no-lang.com/tutorial/live2d-edit?utm_source=github&utm_medium=referral&utm_campaign=image-to-live2d) explains expressions, idles and the older `Emotion` and `Gesture` groups.
 
 A ZIP of a whole project may contain a model ZIP and other files. If there is no model at the top, the tool lists the candidates inside and stops. Take only the target ZIP out to a new working folder and check that. When uploading, use the inner ZIP you checked, still compressed.
 

@@ -102,7 +102,7 @@ You can ask your agent to make the video or make it yourself in the NoLang web a
 
 ### Ask your agent to make the video
 
-Install [NoLang Skill](https://no-lang.com/plugin) and restart your agent. Ask it to register the character and describe the video you want.
+Install [NoLang Skill](https://no-lang.com/plugin?utm_source=github&utm_medium=referral&utm_campaign=image-to-live2d) and restart your agent. Ask it to register the character and describe the video you want.
 
 > Register this character in NoLang and make a quiz video about the phases of the moon.
 
@@ -114,7 +114,7 @@ Ask your agent to export the model. You don't need NoLang Skill for this option.
 
 > I want to use this character in NoLang. Export a ZIP for NoLang.
 
-1. On your computer, open [NoLang’s character creation page](https://no-lang.com/char). Under **My characters**, select **Add character**.
+1. On your computer, open [NoLang’s character creation page](https://no-lang.com/char?utm_source=github&utm_medium=referral&utm_campaign=image-to-live2d). Under **My characters**, select **Add character**.
 2. Select Live2D as the avatar format and upload `*-nolang.zip` without unzipping it.
 3. Enter the character’s name, choose a voice and save the character.
 4. When prompted to make your first video, enter a description of the video you want and submit it.

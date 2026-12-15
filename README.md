@@ -129,7 +129,7 @@ PowerShell では、エージェントに頼む前に、準備を自分で動か
 
 ## NoLang でキャラクター動画を作る
 
-[NoLang](https://no-lang.com/) は、テキストから動画を生成する AI サービスです。このスキルで作った Live2D モデルを登録すると、たとえばこんなクイズ動画が作れます。
+[NoLang](https://no-lang.com/?utm_source=github&utm_medium=referral&utm_campaign=image-to-live2d) は、テキストから動画を生成する AI サービスです。このスキルで作った Live2D モデルを登録すると、たとえばこんなクイズ動画が作れます。
 
 https://github.com/user-attachments/assets/f1e55ccb-9efb-4378-977f-defa594ba93c
 
@@ -137,7 +137,7 @@ https://github.com/user-attachments/assets/f1e55ccb-9efb-4378-977f-defa594ba93c
 
 ### エージェントに動画制作まで頼む
 
-[NoLang Skill](https://no-lang.com/plugin) をインストールすると、モデルを作ったエージェントにキャラクターの登録から動画制作まで頼めます。
+[NoLang Skill](https://no-lang.com/plugin?utm_source=github&utm_medium=referral&utm_campaign=image-to-live2d) をインストールすると、モデルを作ったエージェントにキャラクターの登録から動画制作まで頼めます。
 
 > このキャラクターを NoLang に登録して、月の満ち欠けをテーマにしたクイズ動画を作って。
 
@@ -147,7 +147,7 @@ https://github.com/user-attachments/assets/f1e55ccb-9efb-4378-977f-defa594ba93c
 
 > このキャラクターを NoLang で使いたいので、NoLang 用の ZIP を書き出して。
 
-PC で [NoLang のキャラ作成ページ](https://no-lang.com/char)を開き、書き出された `*-nolang.zip` を展開せずにアップロードしてください。キャラクターを登録すると、そのまま動画を作れます。
+PC で [NoLang のキャラ作成ページ](https://no-lang.com/char?utm_source=github&utm_medium=referral&utm_campaign=image-to-live2d)を開き、書き出された `*-nolang.zip` を展開せずにアップロードしてください。キャラクターを登録すると、そのまま動画を作れます。
 
 [キャラクターの登録から動画制作までの詳しい手順](docs/getting-started.md#7-nolang-で動画を作る)
 

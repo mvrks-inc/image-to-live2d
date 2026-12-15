@@ -129,7 +129,7 @@ To keep all versions, set `"enabled": false` in `retention.json` in the tools fo
 
 ## Make a video with your character in NoLang
 
-[NoLang](https://no-lang.com/) is an AI service that turns text into videos. You can use your Live2D character to make videos like this quiz in Japanese.
+[NoLang](https://no-lang.com/?utm_source=github&utm_medium=referral&utm_campaign=image-to-live2d) is an AI service that turns text into videos. You can use your Live2D character to make videos like this quiz in Japanese.
 
 https://github.com/user-attachments/assets/f1e55ccb-9efb-4378-977f-defa594ba93c
 
@@ -137,7 +137,7 @@ You can choose expressions and gestures for each line. For example, have your ch
 
 ### Ask your agent to make the video
 
-Install [NoLang Skill](https://no-lang.com/plugin), then ask the same agent that built your model to register the character and make the video.
+Install [NoLang Skill](https://no-lang.com/plugin?utm_source=github&utm_medium=referral&utm_campaign=image-to-live2d), then ask the same agent that built your model to register the character and make the video.
 
 > Register this character in NoLang and make a quiz video about the phases of the moon.
 
@@ -147,7 +147,7 @@ Ask your agent to export the model.
 
 > I want to use this character in NoLang. Export a ZIP for NoLang.
 
-On your computer, open [NoLang’s character creation page](https://no-lang.com/char) and upload `*-nolang.zip` without unzipping it. Once you save your character, you can start making your video.
+On your computer, open [NoLang’s character creation page](https://no-lang.com/char?utm_source=github&utm_medium=referral&utm_campaign=image-to-live2d) and upload `*-nolang.zip` without unzipping it. Once you save your character, you can start making your video.
 
 [See the steps for both options](docs/getting-started.en.md#7-make-a-video-with-nolang).
 
