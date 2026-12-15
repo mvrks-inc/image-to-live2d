@@ -102,7 +102,7 @@
 
 ### エージェントに動画制作まで頼む
 
-[NoLang Skill](https://no-lang.com/plugin) をインストールし、エージェントを再起動します。キャラクターの登録と、作りたい動画の内容をまとめて伝えます。
+[NoLang Skill](https://no-lang.com/plugin?utm_source=github&utm_medium=referral&utm_campaign=image-to-live2d) をインストールし、エージェントを再起動します。キャラクターの登録と、作りたい動画の内容をまとめて伝えます。
 
 > このキャラクターを NoLang に登録して、月の満ち欠けをテーマにしたクイズ動画を作って。問題を出すときは月を指さして、答えを言うときは笑顔にして。
 
@@ -114,7 +114,7 @@
 
 > このキャラクターを NoLang で使いたいので、NoLang 用の ZIP を書き出して。
 
-1. PC で [NoLang のキャラ作成ページ](https://no-lang.com/char)を開き、「キャラ一覧」の「マイキャラ」から「キャラクターを追加」を選びます。
+1. PC で [NoLang のキャラ作成ページ](https://no-lang.com/char?utm_source=github&utm_medium=referral&utm_campaign=image-to-live2d)を開き、「キャラ一覧」の「マイキャラ」から「キャラクターを追加」を選びます。
 2. 「アバター」で Live2D を選び、`*-nolang.zip` を展開せずにアップロードします。
 3. 「基本情報」で名前などを入力し、「ボイス」で声を選んでキャラクターを保存します。
 4. 「最初の動画を作る」で、作りたい動画の内容を入力して送信します。

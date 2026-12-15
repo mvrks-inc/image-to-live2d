@@ -172,7 +172,7 @@ body:not(.ready) aside > *, body:not(.ready) #buttons, body:not(.ready) #playbac
       <use href="#spark" fill="#fff27a" transform="translate(1007 493) rotate(8) scale(.65)"/>
     </svg>
     <canvas id="stage"></canvas>
-    <a id="credit" href="https://no-lang.com/" target="_blank" rel="noopener">developed by @NOLANG_LOGO@<b>NoLang</b></a>
+    <a id="credit" href="https://no-lang.com/?utm_source=live2d-preview&amp;utm_medium=referral&amp;utm_campaign=image-to-live2d" target="_blank" rel="noopener">developed by @NOLANG_LOGO@<b>NoLang</b></a>
     <div id="message" role="status"></div>
   </main>
   <div id="playback"></div>

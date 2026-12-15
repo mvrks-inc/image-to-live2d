@@ -101,7 +101,11 @@ class ViewerTests(unittest.TestCase):
         self.assertIn("color-scheme: light;", page)
         self.assertNotIn("data-theme", page)
         self.assertNotIn('id="theme"', page)
-        self.assertIn('<a id="credit" href="https://no-lang.com/" target="_blank"', page)
+        self.assertIn(
+            '<a id="credit" href="https://no-lang.com/?utm_source=live2d-preview'
+            '&amp;utm_medium=referral&amp;utm_campaign=image-to-live2d" target="_blank" rel="noopener">',
+            page,
+        )
         manifest, files = embedded(page)
         self.assertEqual(manifest["model3"], "m.model3.json")
         self.assertEqual(manifest["catalog"]["expressions"][0]["label"], {"ja": "笑顔", "en": "Happy"})
