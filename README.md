@@ -38,7 +38,7 @@ https://github.com/user-attachments/assets/4a1d74bb-ea6e-4d5c-b652-a6da6a1a7920
 
 ### 1. スキルを入れる
 
-**Claude Code**（端末で 1 行）
+**Claude Code**
 
 ```
 claude plugin install image-to-live2d --marketplace mvrks-inc/image-to-live2d
