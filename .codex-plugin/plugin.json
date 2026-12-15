@@ -1,0 +1,13 @@
+{
+  "name": "image-to-live2d",
+  "description": "An unofficial skill that turns a single illustration into a Live2D model with expressions, gestures, idle loops and motion previews.",
+  "author": {
+    "name": "Mavericks Inc."
+  },
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "image-to-live2d",
+    "shortDescription": "Unofficial skill for creating Live2D models from illustrations"
+  }
+}

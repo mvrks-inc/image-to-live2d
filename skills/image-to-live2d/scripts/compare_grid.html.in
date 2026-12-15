@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Live2D pose comparison</title>
+<style>
+:root{--ink:#162e33;--sea:#00675d;--light:#e1f3eb;--muted:#52686d;--line:#cdd9d4}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f3;color:var(--ink);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;overflow-wrap:anywhere}
+main{max-width:1260px;margin:auto;padding:20px 36px 34px}
+p,h1,h2,h3,figure{margin:0}
+button{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line);padding:7px 14px;cursor:pointer;border-radius:8px;font-weight:600}
+button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+button:not([aria-pressed=true]):hover{background:#e0efe9}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid #d6762e;outline-offset:2px}
+header,.pair figure figcaption,.controls,.modalHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{border-bottom:1px solid var(--line);padding:0 0 12px}
+mark{background:none;color:var(--sea);font:bold 12px/1.6 ui-monospace,monospace;letter-spacing:.1em}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.35;margin:18px 0 4px;letter-spacing:-.02em}
+#intro,footer,.source,small{color:var(--muted);font-size:14px;white-space:pre-line}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+#stages{margin:18px 0 22px;gap:8px}
+#stages button{padding:9px 15px}
+#stages span{font:bold 12px ui-monospace,monospace;opacity:.72;margin-right:8px}
+.layout{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(278px,1fr);gap:28px}
+article,aside,figure{min-width:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+figcaption{margin:0 0 8px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+figcaption b{font-size:14px;color:var(--ink)}
+.mat{aspect-ratio:1;display:grid;place-items:center;background:#e7ece9;border-radius:10px;overflow:hidden}
+.crop{position:relative;width:100%;overflow:hidden}
+.crop img{position:absolute;display:block}
+.source{font:12px/1.5 ui-monospace,monospace;margin:6px 1px 0}
+.controls{margin:12px 0 5px;gap:6px;flex-wrap:wrap}
+.controls div{display:flex;gap:5px}
+#sheet{border-color:var(--sea);color:var(--sea)}
+#prev,#next{min-width:43px}
+small,footer{font-size:12px;display:block}
+aside{padding:0 0 0 23px;border-left:1px solid var(--line)}
+h2{font-size:23px;line-height:1.45;margin:5px 0 15px}
+h3{font-size:14px;color:var(--sea);margin-bottom:3px}
+aside p{white-space:pre-line}
+section{border-top:1px solid var(--line);padding:14px 0 18px}
+section:last-child{border:none;background:var(--light);padding:14px 16px;border-radius:10px}
+footer{border-top:1px solid var(--line);margin-top:22px;padding-top:14px}
+dialog{width:min(990px,95vw);background:#f6f7f3;color:var(--ink);border:0;border-radius:12px;padding:16px}
+dialog::backdrop{background:#0b2329b3}
+.modalHead{margin-bottom:12px}
+#sheetMap{position:relative;width:fit-content;margin:auto}
+#whole{display:block;width:auto;height:auto;max-width:100%;max-height:72vh}
+#sheetMap button{border:none;position:absolute;background:transparent;padding:0;border-radius:0}
+#sheetMap button[aria-pressed=true],#sheetMap button:hover{box-shadow:inset 0 0 0 3px #007467}
+#sheetMap span{position:absolute;left:4px;top:4px;font:600 12px/1.6 ui-monospace,monospace;background:var(--sea);color:#fff;padding:0 5px;border-radius:4px}
+@media(max-width:890px){
+main{padding:16px 22px}
+.layout{grid-template-columns:1fr;gap:20px}
+aside{padding:0;border:none}
+}
+@media(max-width:600px){
+main{padding:14px}header{align-items:flex-start;flex-direction:column}#cases{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#cases button:only-child{grid-column:1/-1}
+#stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:14px 0}
+#stages button{font-size:12px;line-height:1.45;padding:7px 2px}
+#stages span{margin-right:4px;font-size:10px}
+.pair{gap:7px}figure figcaption{align-items:start!important;flex-direction:column;gap:0!important;font-size:11px}
+.source{font-size:10px}
+#intro{font-size:13px}
+button{font-size:13px;padding:7px 9px}
+.controls button{font-size:12px}
+.controls{margin-top:9px}
+small,footer{font-size:11.5px}
+dialog{padding:9px}.modalHead{font-size:12px}
+}
+</style>
+<main>
+<header><mark>LIVE2D &nbsp; / &nbsp; POSE STUDY</mark><nav id="cases" aria-label="Motions to compare"></nav></header>
+<h1 id="heading"></h1><p id="intro"></p>
+<nav id="stages" aria-label="Choose a pose"></nav>
+<div class="layout">
+<article>
+<div class="pair">
+<figure>
+<figcaption><b>AI pose reference</b><span id="refT"></span></figcaption>
+<div class="mat"><div class="crop"><img id="refImg" alt="Pose in the generated grid"></div></div>
+<p class="source" id="gname"></p>
+</figure>
+<figure>
+<figcaption><b>Live2D preview</b><span id="atT" aria-live="polite"></span></figcaption>
+<div class="mat"><div class="crop"><img id="atImg" alt="Frame extracted from the preview"></div></div>
+<p class="source" id="vname"></p>
+</figure>
+</div>
+<div class="controls"><button id="sheet">Show the whole reference</button>
+<div><button id="prev" aria-label="Preview back one frame">←</button><button id="reset">Go to the given frame</button><button id="next" aria-label="Preview forward one frame">→</button></div>
+</div>
+<small>The arrows move the preview up to 2 frames back or forward. F is the video frame number, counting from 0.</small>
+</article>
+<aside><mark id="tag"></mark><h2 id="label"></h2>
+<section><h3>What the comparison shows</h3><p id="seen"></p></section>
+<section><h3>What to change in the rig and acting</h3><p id="fix"></p></section>
+</aside>
+</div>
+<footer id="foot"></footer>
+</main>
+<dialog id="dialog" aria-label="The whole reference">
+<div class="modalHead"><strong>Choose a numbered pose to compare</strong><button id="close">Close</button></div>
+<div id="sheetMap"><img id="whole" alt="The whole grid"></div>
+</dialog>
+<script type="application/json" id="payload"><!--GRID_DATA--></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),put=(id,str)=>{$(id).textContent=str||''};
+const data=JSON.parse($('payload').textContent);
+document.title=data.title||document.title;put('heading',document.title);put('intro',data.intro);put('foot',data.footer);
+$('foot').hidden=!data.footer;
+const pad=n=>String(n).padStart(2,'0');
+function button(parent,title,fn,num){
+ const b=document.createElement('button');
+ if(num!==undefined){const t=document.createElement('span');t.textContent=pad(num);b.append(t)}
+ b.append(document.createTextNode(title));b.onclick=fn;$(parent).appendChild(b);return b
+}
+function pressed(parent,i){[...$(parent).children].forEach((el,n)=>el.setAttribute('aria-pressed',n===i))}
+function crop(id,url,box){
+ const im=$(id),wr=im.parentElement,[x,y,w,h]=box;
+ const layout=()=>{
+  if(!im.naturalWidth||!im.naturalHeight)return;
+  const ratio=(im.naturalWidth*w)/(im.naturalHeight*h);
+  wr.style.width=Math.min(100,100*ratio)+'%';wr.style.aspectRatio=ratio;
+  im.style.width=100/w+'%';im.style.left=-100*x/w+'%';im.style.top=-100*y/h+'%';
+ };
+ im.onload=layout;
+ if(im.getAttribute('src')!==url)im.src=url;
+ layout()
+}
+let c,stage,idx,n;
+function valid(f){return Math.abs(f-stage.frame)<=2&&Boolean(data.videos[c.video][f])}
+function pick(f){
+ if(!valid(f))return;
+ n=f;const frame=data.videos[c.video][n];
+ crop('atImg','data:image/jpeg;base64,'+frame.data,c.video_box);
+ put('atT','F'+String(n).padStart(3,'0')+'  /  '+frame.t.toFixed(3)+' s');
+ $('prev').disabled=!valid(n-1);$('next').disabled=!valid(n+1);
+}
+function select(i){
+ idx=i;stage=c.stages[i];pressed('stages',i);
+ put('tag',c.label+'  '+pad(i+1)+' / '+pad(c.stages.length));
+ for(const k of ['label','seen','fix'])put(k,stage[k]);
+ put('refT','Cell '+pad(stage.cell)+'  /  '+pad(c.cols*c.rows));
+ crop('refImg',data.sheets[c.grid],stage.box);pick(stage.frame)
+}
+function loadCase(i){
+ c=data.cases[i];pressed('cases',i);put('gname',c.grid_name);put('vname',c.video_name);
+ $('whole').src=data.sheets[c.grid];$('stages').replaceChildren();
+ c.stages.forEach((s,j)=>button('stages',s.label,()=>select(j),s.cell));select(c.start)
+}
+data.cases.forEach((item,i)=>button('cases',item.label,()=>loadCase(i)));
+$('prev').onclick=()=>pick(n-1);$('next').onclick=()=>pick(n+1);$('reset').onclick=()=>pick(stage.frame);
+$('sheet').onclick=()=>{
+ $('sheetMap').replaceChildren($('whole'));
+ c.stages.forEach((s,i)=>{
+  const b=button('sheetMap','',()=>{$('dialog').close();select(i)},s.cell);
+  b.setAttribute('aria-label',s.label);b.setAttribute('aria-pressed',i===idx);
+  ['left','top','width','height'].forEach((p,j)=>b.style[p]=s.box[j]*100+'%');
+ });
+ $('dialog').showModal()
+};
+$('close').onclick=()=>$('dialog').close();
+document.addEventListener('keydown',e=>{
+ if($('dialog').open||e.altKey||e.shiftKey||e.metaKey||e.ctrlKey)return;
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();pick(n+(e.key==='ArrowLeft'?-1:1))}
+});
+loadCase(0)
+</script>
+</html>

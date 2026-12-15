@@ -1,0 +1,4 @@
+interface:
+  display_name: "image-to-live2d — a Live2D model from an illustration"
+  short_description: "Unofficial skill for creating Live2D models from illustrations"
+  default_prompt: "Use $image-to-live2d to turn this illustration into a Live2D model. Include the 6 basic expressions, 4 basic gestures, speaking and listening idle loops, and all supported hand gestures, facial expressions and short reactions from the default set. Give me the model ZIP, previews and a list of anything you could not check. Do not upload anything anywhere."

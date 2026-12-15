@@ -1,0 +1,8 @@
+Redraw the character in image 1 as one full-body standing picture, in the pose and framing of image 2.
+
+Image 1 is the only reference for the character and the art style. Keep the same face, eyes, expression, hairstyle, hair color, build, outfit, accessories, patterns, colors, line weight and shading, and keep every left-right difference on the same side. Do not redesign the character or add decorations. Change only the pose, draw the parts that image 1 hides or cuts off, and leave out anything held in the hands.
+Image 2 is a guide for the pose and composition only. Copy its stance, arm angle, camera and framing. Take nothing else from it, not its face, hair, outfit, colors or drawing style.
+
+The character stands straight facing the viewer, with the whole body from the top of the hair and headwear to the soles and both feet on the ground. Both arms hang in a relaxed A-pose, a little away from the body, so that a gap shows between each arm and the torso. The hands are open and relaxed beside the thighs, with all five fingers visible, not touching the body, the clothes or the hair, and the border between each hand and its sleeve is visible. Both eyes are open and look at the viewer.
+Draw the hidden or cut-off parts (legs, feet, hands, the hem) in the same design and style. Where image 1 shows nothing, choose the plainest version that fits the outfit.
+Use a plain transparent or single light-color background and the same small margin above the head and below the feet. No floor shadow, text, frame or other people.

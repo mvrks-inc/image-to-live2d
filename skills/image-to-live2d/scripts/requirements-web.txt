@@ -1,0 +1,15 @@
+# Only for the viewer: esbuild builds the Cubism Web Framework from the user's own SDK for Web zip (setup.sh --web-only).
+# Regenerate: uv pip compile requirements-web.in --universal --generate-hashes --python-version 3.12 --no-header -o requirements-web.txt
+esbuild-bin==0.28.2 \
+    --hash=sha256:302527bbd6bf48d92db8353671a9a9ac6f71bbf882064c115ab8250e299e0cd7 \
+    --hash=sha256:357c4a18711de6b5d9c3ebe1c8c8d479ee0579b56781cadbadefbacd8edf5bff \
+    --hash=sha256:79f67e4960a4b3128798524901c29db7c789132670743242b9241661c1a5473d \
+    --hash=sha256:7f8eec7e592e79fc8ae0ad583ca7d174563ddf47d00ba2570837612da5523be6 \
+    --hash=sha256:85086dee4351490d1c0b0f636bfed2196ac181eb96f86b05776ff7e645707a22 \
+    --hash=sha256:b4e9e3cfb3d8592543f12d213656240de27ea6d7c19276400827466e6094f331 \
+    --hash=sha256:bd8838862778356860c6c4ae1a97c228ae8891a471f2e7d4f0c3b8021598c129 \
+    --hash=sha256:c053d1593ff764cdac4384bd3a4f15acae65953cb88cbadf08a61dbcdccbfe3b \
+    --hash=sha256:e5c97617674f415bf25389d9c2bc38bb18086c1171a58a954a0f7b51bc893402 \
+    --hash=sha256:ec34246fac59c90be51b6c8b687d6ef21afee0d1cb843f28f25c8affb908a945 \
+    --hash=sha256:f4af847ad10e4bc11cff47a19360f4fb0ba2e0d931b458958f14f6f3d3d8f33f
+    # via -r requirements-web.in

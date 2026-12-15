@@ -1,0 +1,12 @@
+# Production working folders and outputs (keep illustrations and models out of the repository)
+work/
+outputs/
+*-model.zip
+*-nolang.zip
+viewer.html
+# API keys for image generation
+.env
+# Python and OS clutter
+__pycache__/
+*.pyc
+.DS_Store

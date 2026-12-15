@@ -1,0 +1,40 @@
+{
+  "motions": {
+    "custom_present": {
+      "From": "present",
+      "Label": {"en": "Open-palm presentation", "ja": "手のひらで紹介"},
+      "Description": "Holds one hand out to the side, palm up. For presenting a product or a chart, or leading the eyes to the next topic.",
+      "Role": "speaker"
+    },
+    "custom_thumbs_up_wink": {
+      "From": "thumbs_up_wink",
+      "Label": {"en": "Thumbs-up with a wink", "ja": "グッドとウインク"},
+      "Description": "Raises a thumb beside the cheek, pauses and winks. For playful approval, a personal recommendation or a friendly sign-off.",
+      "Role": "any"
+    },
+    "custom_think": {
+      "From": "think",
+      "Label": {"en": "Thinking pose", "ja": "考える仕草"},
+      "Description": "Brings a fingertip near the chin and thinks. For a pause after a question, or for thinking over what the other person said.",
+      "Role": "any"
+    },
+    "custom_point_brief": {
+      "From": "emphasize",
+      "Label": {"en": "Quick point", "ja": "短い指差し"},
+      "Description": "Briefly extends the index finger to mark a key point. For quiz questions, or a line that calls attention to a chart or caption. Not for pointing at one spot for a long time.",
+      "Role": "speaker"
+    },
+    "custom_peace": {
+      "From": "excited",
+      "Label": {"en": "Peace sign", "ja": "ピース"},
+      "Description": "Makes a peace sign with the index and middle fingers beside the face. For celebrating success or a cheerful closing.",
+      "Role": "speaker"
+    },
+    "custom_finger_heart": {
+      "From": "love",
+      "Label": {"en": "Finger heart", "ja": "指ハート"},
+      "Description": "Makes a small heart with the thumb and index finger of one hand. For thanking viewers or a friendly line.",
+      "Role": "speaker"
+    }
+  }
+}
